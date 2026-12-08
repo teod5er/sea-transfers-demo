@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="">
-<link rel="stylesheet" href="styles.css?v=178">
+<link rel="stylesheet" href="styles.css?v=232">
 </head>
 <body>
 <div class="hc">
@@ -17,6 +17,8 @@
 <!-- NAV -->
 <header class="topbar over" id="topbar">
   <div class="wrap topbar-in">
+    <!-- On the trip page the wordmark is replaced by a Back button -->
+    <button type="button" class="btn menubtn topback" data-back aria-label="Back to all destinations"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Back</span></button>
     <a href="#" class="wordmark" data-home aria-label="Sea Transfers by Hvar Charter, home">
       <span class="wm-text">Sea Transfers</span>
       <span class="wm-by">by Hvar Charter</span>
@@ -86,7 +88,8 @@
             <span class="fb-seg-t"><span class="fb-seg-l">Going from</span><span class="fromname" id="fromName">Hvar town</span></span>
             <span class="fb-seg-cta" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
           </button>
-          <button type="button" class="fb-seg fb-fl" data-fl-open aria-label="Start with your flight number">
+          <!-- Flight number entry: hidden for now -->
+          <button type="button" class="fb-seg fb-fl" hidden data-fl-open aria-label="Start with your flight number">
             <span class="fb-plane" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16l20-6-2-3-7 2-6-6-2 1 3 7-5 1-1-1-1 1z"/><path d="M3 21h18"/></svg></span>
             <span class="fb-seg-t"><span class="fb-seg-l">Flying in? <span class="fb-opt">optional</span></span><span class="fb-seg-v" id="fbFlightV">Start with your flight number</span></span>
           </button>
@@ -172,7 +175,6 @@
     <div class="box office">
       <div class="office-map" id="officeMap" role="img" aria-label="Map: Hvar Charter office on the Riva in Hvar town"></div>
       <div class="office-info">
-        <span class="sk-kicker">Visit us</span>
         <h2 class="t-h2">Hvar Charter office</h2>
         <p class="office-addr">Riva 13, 21450 Hvar, Croatia<br><span class="muted">On the waterfront, a few steps from the main harbour.</span></p>
         <dl class="office-list">
@@ -261,6 +263,6 @@
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin=""></script>
 <script src="routes.js?v=169"></script>
-<script src="app.js?v=178"></script>
+<script src="app.js?v=232"></script>
 </body>
 </html>

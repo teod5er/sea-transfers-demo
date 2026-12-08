@@ -22,8 +22,6 @@
     { name: 'Komiža', pier: 'Komiža harbour, near the Blue Cave', desc: 'Fishing town under Mount Hum, the gateway to the Blue Cave.', img: 'img/komiza.jpg', alt: 'Komiža harbour from above', about: 'Komiža is a fishing town under Mount Hum on the west side of Vis. It’s the closest harbour to Biševo and the Blue Cave, and a quiet base for the outer islands.',
       gal: [{ img: 'img/blue-cave.jpg', alt: 'The Blue Cave on Biševo' }, { img: 'img/vis.jpg', alt: 'Vis town, across the island' }, { img: 'img/boat-flyer.jpg', alt: 'Out to the islands by speedboat' }] }
   ];
-  // Wikipedia article for each port (the hero's "More about" button)
-  const WIKI = { 'Split Airport': 'Split_Airport', 'Split': 'Split,_Croatia', 'Hvar town': 'Hvar_(town)', 'Vis': 'Vis_(town)', 'Bol': 'Bol,_Croatia', 'Korčula': 'Korčula_(town)', 'Vela Luka': 'Vela_Luka', 'Komiža': 'Komiža' };
   const LL = { 'Split Airport': [43.535, 16.300], 'Split': [43.503, 16.440], 'Hvar town': [43.172, 16.441], 'Vis': [43.061, 16.183], 'Bol': [43.261, 16.655], 'Korčula': [42.961, 17.136], 'Vela Luka': [42.963, 16.718], 'Komiža': [43.043, 16.090] };
   // Real Hvar Charter prices from Hvar town: [minutes, €]. Other routes are a distance-based estimate.
   const REAL = { 'Split Airport': [64, 450], 'Split': [55, 400], 'Vis': [29, 280], 'Bol': [44, 350], 'Korčula': [74, 480], 'Vela Luka': [43, 350], 'Komiža': [50, 450] };
@@ -182,7 +180,7 @@
   const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>';
 
   // ---------- State ----------
-  const S = { o: 2, m: null, tier: 0, ret: false, swim: false, dd: false, stuck: false, date: '2027-06-14', time: '14:00', note: '', noteOpen: false, flight: null, pick: null, drop: null, pinEdit: null, tried: false, sent: false, details: { first: '', last: '', email: '', phone: '', cc: 'HR' } };
+  const S = { o: 2, m: null, open: 'when', done: {}, tier: 1, ret: false, swim: false, dd: false, stuck: false, date: '2027-06-14', time: '14:00', note: '', noteOpen: false, flight: null, pick: null, drop: null, pinEdit: null, tried: false, sent: false, details: { first: '', last: '', email: '', phone: '', cc: 'HR' } };
   const isBooking = () => S.m !== null && S.m !== S.o;
 
   // ---------- Home ----------
@@ -217,10 +215,9 @@
           <span class="minimap" aria-hidden="true"></span>
         </span>
         <span class="cbody">
-          <span class="cfrom">${esc(from.name)} →</span>
-          <span class="t-h3">${esc(x.name)}</span>
+          <span class="cname"><span class="t-h3">${esc(x.name)}</span></span>
         </span>
-        <span class="cfoot"><span class="ctime">${hm(r[0])}</span><span class="btn btn-sm">From ${r[1]} €${ARROW()}</span></span>
+        <span class="cfoot"><span class="cdur"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${hm(r[0])}</span><span class="btn btn-sm">From ${r[1]} €${ARROW()}</span></span>
       </button>`;
     }).join('');
   };
@@ -270,14 +267,6 @@
     const fab = $('.fab'), y = window.scrollY;
     if (fab && Math.abs(y - lastY) > 6) { fab.classList.toggle('hide', y > lastY && y > 120); lastY = y; }
     if (isBooking()) {
-      // the trip header stays hidden at first and slides in, pinned to the top, once you scroll past the hero
-      const bh = $('#bkHead'), hero = $('.dst-hero');
-      if (bh) {
-        const point = hero ? hero.offsetTop + hero.offsetHeight * 0.6 : 200, on = bh.classList.contains('show');
-        const pmOpen = !($('#pm') || {}).hidden;
-        const want = pmOpen && on ? true : on ? y > point - HYST : y > point;
-        if (want !== on) { bh.classList.toggle('show', want); bh.classList.toggle('scrolled', want); bh.toggleAttribute('inert', !want); }
-      }
       return;
     }
     const el = $('#origins'), h = $('.hero');
@@ -319,11 +308,32 @@
   };
   // The trip page is one simple, numbered flow:
   // 1 When  2 Boat  3 Where we meet you  4 Extras (optional)  5 Your details  → Send request
-  const step = (n, key, title, hint, body) => `
-        <section class="step" data-sec="${key}">
-          <div class="step-h"><span class="step-n" aria-hidden="true">${n}</span><div><h2 class="step-t">${title}</h2>${hint ? `<p class="step-hint">${hint}</p>` : ''}</div></div>
+  // Steps are an accordion: one open at a time. A finished step folds into a one-line summary with "Edit".
+  const STEPS = ['when', 'boat', 'extras', 'details'];
+  const stepSum = (key) => {
+    if (key === 'when') return `${fmtDate(S.date)} · ${S.time}${S.flight ? ` · flight ${S.flight.code}` : ''}`;
+    if (key === 'boat') { const T = BOATS[S.tier]; return `${T.name} · ${route(D[S.o], D[S.m])[1] + T.add} €`; }
+    if (key === 'extras') return [S.ret && 'Return trip', S.swim && 'Swim stop'].filter(Boolean).join(', ') || 'None';
+    const d = S.details; return [`${d.first} ${d.last}`.trim(), d.email].filter(Boolean).join(' · ');
+  };
+  const CHEV = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const step = (n, key, title, hint, body) => {
+    const open = S.open === key, done = !!S.done[key] && !open;
+    // a closed step shows what is chosen (date and boat always have a value; the others once visited)
+    const sum = !open && (done || key === 'when' || key === 'boat') ? stepSum(key) : '';
+    return `
+        <section class="step acc${open ? ' open' : ''}${done ? ' done' : ''}" data-sec="${key}">
+          <button type="button" class="step-h" data-acc="${key}" aria-expanded="${open}" aria-controls="acc-${key}">
+            <span class="step-n" aria-hidden="true">${done ? CHECK : n}</span>
+            <span class="step-ht"><span class="step-t">${title}</span></span>
+            ${sum ? `<span class="step-sum">${esc(sum)}</span>` : ''}
+            <span class="step-chev">${CHEV}</span>
+          </button>
+          <div class="step-b" id="acc-${key}"${open ? '' : ' hidden'}>
           ${body}
+          </div>
         </section>`;
+  };
   const optsHTML = (r, from, to, part) => {
     const { retPrice } = prices(r);
     const ok = detailsOk(), d = S.details;
@@ -332,30 +342,28 @@
     const check = (on) => `<span class="ck${on ? ' on' : ''}" aria-hidden="true">${on ? CHECK : ''}</span>`;
     if (part === 'a') return `
       <div id="bkOptsA">
-        ${step(1, 'when', 'When do you want to go?', '', `
-          <div class="dt-grid">
-            <div class="field"><span>Date</span><button type="button" class="pick-btn" data-pick="date">${fmtDate(S.date)}</button></div>
-            <div class="field"><span>Time</span><button type="button" class="pick-btn" data-pick="time">${S.time}</button></div>
-          </div>`)}
-        ${step(2, 'boat', 'Which boat?', 'Every boat comes with a skipper. The price is for the whole boat.', `
-          <div class="choice-list" role="radiogroup" aria-label="Boat">
+        ${step(1, 'when', 'Date and time', '', `
+          <div class="cal" id="cal">${calHTML()}</div>`)}
+        ${step(2, 'boat', 'Boat', 'Every boat comes with a skipper. The price is for the whole boat.', `
+          <div class="choice-list boats" role="radiogroup" aria-label="Boat">
             ${BOATS.map((b, j) => { const on = j === S.tier; return `
             <button type="button" class="opt choice" role="radio" data-tier="${j}" aria-checked="${on}" aria-pressed="${on}">
               <img src="${b.img}" alt="">
-              <span class="choice-t"><b>${b.name}</b><span class="choice-tags">${b.why.map((w) => `<span class="tag">${TAGCK}${esc(w)}</span>`).join('')}</span></span>
-              <span class="choice-pw">${b.badge ? `<span class="tag tag-pop">${esc(b.badge)}</span>` : ''}<span class="choice-p">${r[1] + b.add} €</span></span>
+              <span class="choice-t"><span class="choice-n"><b>${b.name}</b>${b.badge ? `<span class="choice-badge">${esc(b.badge)}</span>` : ''}</span><span class="muted choice-sub">${b.why.map(esc).join(' · ')}</span></span>
+              <span class="choice-p">${r[1] + b.add} €</span>
               <span class="radio${on ? ' on' : ''}" aria-hidden="true"></span>
             </button>`; }).join('')}
-          </div>`)}
+          </div>
+          <div class="meet-slot"></div>`)}
       </div>`;
     return `
       <div id="bkOptsB">
-        ${step(4, 'extras', 'Anything extra?', 'Optional. Tick what you’d like.', `
-          <div class="choice-list">
-            <button type="button" class="opt choice extra" data-extra="ret" aria-pressed="${S.ret}">${check(S.ret)}<span class="choice-t"><b>Return trip</b><span class="muted">${esc(to.name)} → ${esc(from.name)}, any date · 10% off</span></span><span class="choice-p">+${retPrice} €</span></button>
-            <button type="button" class="opt choice extra" data-extra="swim" aria-pressed="${S.swim}">${check(S.swim)}<span class="choice-t"><b>Swim stop on the way</b><span class="muted">About 45 minutes in a quiet bay</span></span><span class="choice-p">+${SWIM_PRICE} €</span></button>
+        ${step(3, 'extras', 'Extras', 'Optional. Tick what you’d like.', `
+          <div class="choice-list boats extras">
+            <button type="button" class="opt choice extra" data-extra="ret" aria-pressed="${S.ret}"><span class="ex-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12M15 3l4 4-4 4M17 17H5M9 13l-4 4 4 4"/></svg></span><span class="choice-t"><b>Return trip</b><span class="muted">${esc(to.name)} → ${esc(from.name)}, any date · 10% off</span></span><span class="choice-p">+${retPrice} €</span>${check(S.ret)}</button>
+            <button type="button" class="opt choice extra" data-extra="swim" aria-pressed="${S.swim}"><span class="ex-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v14M8 11h8M5 14a7 7 0 0 0 14 0"/></svg></span><span class="choice-t"><b>Swim stop on the way</b><span class="muted">About 45 minutes in a quiet bay</span></span><span class="choice-p">+${SWIM_PRICE} €</span>${check(S.swim)}</button>
           </div>`)}
-        ${step(5, 'details', 'Your details', 'So we can confirm your trip by email and WhatsApp.', `
+        ${step(4, 'details', 'Your details', 'So we can confirm your trip by email and WhatsApp.', `
           <form class="det-grid" id="bkDetails" autocomplete="on" novalidate>${input('first', 'First name', 'text', 'given-name')}${input('last', 'Last name', 'text', 'family-name')}${input('email', 'Email', 'email', 'email')}
             <div class="field"><label for="bkPhone">Phone (WhatsApp)</label>
               <div class="phone${S.tried && !ok.phone ? ' bad' : ''}">
@@ -377,22 +385,13 @@
   };
 
 
-  const barHTML = (r) => {
-    const T = BOATS[S.tier];
-    const when = new Date(`${S.date}T${S.time || '00:00'}`);
-    const whenTxt = isNaN(when) ? '' : ` · ${when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${S.time}`;
-    return `
-      <div class="bk-bar" id="bkBar">
-        <div class="wrap bk-bar-in">
-          <img class="bk-boat" src="${T.img}" alt="${esc(T.name)} boat, ${esc(T.model)}">
-          <span class="bk-sum"><span class="t-16 fw500">${T.name} boat${whenTxt}</span><span class="t-14 muted">Nothing is booked yet. We check availability and confirm by email and WhatsApp.</span></span>
-          <div class="bk-act">
-            <span class="bk-total" aria-live="polite">${prices(r).total} €</span>
-            ${`<button type="button" class="gobtn bk-book" data-book>Send request<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`}
-          </div>
-        </div>
+  // Sticky bar at the bottom: the total and Send request. The choices themselves are shown in the steps, not repeated here.
+  const barHTML = (r) => `
+      <div class="bk-cta" id="bkBar">
+        <div class="bk-total-row"><span class="bk-total-l">Total</span><span class="bk-total" aria-live="polite">${prices(r).total} €</span></div>
+        <p class="bk-note">Nothing is booked yet. We check availability and confirm by email and WhatsApp.</p>
+        <button type="button" class="gobtn bk-book" data-book>Send request<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>`;
-  };
 
 
 
@@ -446,11 +445,15 @@
     map.scrollZoom.disable(); map.touchZoomRotate.disableRotation(); if (mobile) map.dragPan.disable();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     const mk = new maplibregl.Marker({ element: pinEl(k), anchor: 'bottom', draggable: true }).setLngLat(at).addTo(map);
-    mk.on('dragend', () => { const p = mk.getLngLat(); S[k] = [p.lng, p.lat]; });
-    map.on('click', (e) => { mk.setLngLat(e.lngLat); S[k] = [e.lngLat.lng, e.lngLat.lat]; });
+    const upd = () => { const b = $('#bkBar'); if (b) { const t = document.createElement('div'); t.innerHTML = barHTML(route(D[S.o], D[S.m])).trim(); b.replaceWith(t.firstElementChild); } };
+    mk.on('dragend', () => { const p = mk.getLngLat(); S[k] = [p.lng, p.lat]; upd(); });
+    map.on('click', (e) => { mk.setLngLat(e.lngLat); S[k] = [e.lngLat.lng, e.lngLat.lat]; upd(); });
     pinMarkers[k] = { map, mk };
     bkMaps.push(map);
   };
+  document.addEventListener('toggle', (e) => {
+    if (e.target.id === 'meetOpt' && e.target.open) Object.values(pinMarkers).forEach(({ map, mk }) => { map.resize(); map.setCenter(mk.getLngLat()); });
+  }, true);
   const initHero = () => {
     dropBkMaps();
     if (!window.maplibregl || !$('#pinMap-pick')) return;
@@ -459,7 +462,7 @@
     mapStyle().then((st) => {
       if (`${S.o}-${S.m}` !== key || !isBooking()) return;
       const hero = $('#bkMap');
-      if (hero) bkMaps.push(makeMap(hero, seaRoute(S.o, S.m), st, { interactive: true, padding: 20, boat: true, attribution: true }));
+      if (hero) bkMaps.push(makeMap(hero, seaRoute(S.o, S.m), st, { padding: mobile ? { top: 32, left: 32, right: 32, bottom: 96 } : { top: 40, left: 48, right: 48, bottom: 150 }, boat: true, attribution: true }));
       buildPinMap('pick', st); buildPinMap('drop', st);
     });
   };
@@ -534,92 +537,79 @@
   $('#flForm').addEventListener('submit', (e) => { e.preventDefault(); flFound ? useFlight() : findFlight(); });
   $('#flInput').addEventListener('input', () => { if (flFound) { flFound = null; $('#flRes').innerHTML = ''; $('#flGo').textContent = 'Find flight'; } });
 
-  // Destination carousel arrows: scroll by one photo
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-car]'); if (!b) return;
-    const car = $('#dstCar'), fig = car && car.querySelector('.dst-fig'); if (!fig) return;
-    const step = fig.getBoundingClientRect().width + parseFloat(getComputedStyle(car).columnGap || 16);
-    const dir = +b.dataset.car, end = car.scrollLeft + car.clientWidth >= car.scrollWidth - 4;
-    if (dir > 0 && end) car.scrollTo({ left: 0, behavior: 'smooth' });
-    else if (dir < 0 && car.scrollLeft <= 4) car.scrollTo({ left: car.scrollWidth, behavior: 'smooth' });
-    else car.scrollBy({ left: dir * step, behavior: 'smooth' });
-  });
 
   const renderBooking = () => {
     const from = D[S.o], to = D[S.m], r = route(from, to);
+    const pics = [{ img: to.img, alt: to.alt }, ...(to.hero || []), ...(to.gal || [])].filter((g, i, a) => a.findIndex((x) => x.img === g.img) === i);
     $('#booking').innerHTML = `
-      <!-- Destination hero: photo of the town you arrive in, with a short intro -->
-      <section class="dst-hero" aria-labelledby="dstTitle">
-        <!-- Photo carousel: only photos of the destination itself (its main photo + any in "hero"), crossfading every 5 s -->
-        ${[{ img: to.img, alt: to.alt }, ...(to.hero || [])].map((g, i) => `<img class="dst-img dst-slide${i ? '' : ' on'}" src="${g.img}" alt="${i ? '' : esc(g.alt)}"${i ? ' loading="lazy" aria-hidden="true"' : ''}>`).join('')}
-        <div class="wrap dst-in">
-          <div class="dst-box">
+      <!-- One column: the trip card on top, then the steps, then the total and Send request at the end -->
+      <!-- Hero: the route map, edge to edge -->
+      <section class="trip-hero"><div class="bk-map" id="bkMap" role="img" aria-label="${esc(`Map of the sea route from ${from.name} to ${to.name}`)}"></div></section>
+      <div class="wrap bk-page">
+        <section class="trip-card" aria-labelledby="dstTitle">
+          <div class="trip-info">
             <span class="dst-k">${esc(from.name)} →</span>
-            <h2 class="dst-t" id="dstTitle">${esc(to.name)}</h2>
-            <p class="dst-p">${esc(to.about || to.desc)}</p>
-            ${WIKI[to.name] ? `<a class="btn btn-sm dst-more" href="https://en.wikipedia.org/wiki/${encodeURIComponent(WIKI[to.name])}" target="_blank" rel="noopener">More about ${esc(to.name)}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="sr-only"> (Wikipedia, opens in a new tab)</span></a>` : ''}
+            <h1 class="trip-t" id="dstTitle">${esc(to.name)}</h1>
+            <span class="trip-dur"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${hm(r[0])} by boat</span>
+            <p class="trip-p">${esc(to.about || to.desc)}</p>
           </div>
-          <!-- Route map next to the box; box and map each take half the width -->
-          <div class="bk-hero dst-map" id="dstMap">
-            <div class="bk-map" id="bkMap" role="img" aria-label="${esc(`Map of the sea route from ${from.name} to ${to.name}`)}"></div>
+          <!-- Photo carousel of the destination, right of the text -->
+          <div class="trip-media" aria-roledescription="carousel" aria-label="Photos of ${esc(to.name)}">
+            ${pics.map((g, i) => `<div class="tm-slide${i ? '' : ' on'}"><img src="${g.img}" alt="${esc(g.alt)}"${i ? ' loading="lazy"' : ''}></div>`).join('')}
+            <div class="tm-dots">${pics.map((_, i) => `Photo ${i + 1}`).map((l, i) => `<button type="button" class="tm-dot" data-tm-go="${i}" aria-label="${l}" aria-pressed="${i === 0}"></button>`).join('')}</div>
           </div>
-        </div>
-      </section>
-      <!-- Sticky trip header, built like the home page's "Going from" bar -->
-      <header class="bk-head" id="bkHead" inert>
-        <div class="wrap bk-head-in">
-          <!-- Same search-style field as the home page: From | To, each with photo, label, port and Change -->
-          <div class="bk-pickwrap">
-            <h1 class="sr-only">${esc(from.name)} to ${esc(to.name)}</h1>
-            <div class="fb-search bk-search">
-              <button type="button" class="fb-seg" data-pm="from" aria-haspopup="listbox" aria-expanded="false" aria-label="From ${esc(from.name)}. Change starting point">
-                <span class="fthumb"><img src="${from.img}" alt=""></span>
-                <span class="fb-seg-t"><span class="fb-seg-l">From</span><span class="fromname">${esc(from.name)}</span></span>
-                <span class="fb-seg-cta" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
-              </button>
-              <button type="button" class="fb-seg" data-pm="to" aria-haspopup="listbox" aria-expanded="false" aria-label="To ${esc(to.name)}. Change destination">
-                <span class="fthumb"><img src="${to.img}" alt=""></span>
-                <span class="fb-seg-t"><span class="fb-seg-l">To <span class="fb-opt">${hm(r[0])} by boat</span></span><span class="fromname">${esc(to.name)}</span></span>
-                <span class="fb-seg-cta" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
-              </button>
-              <button type="button" class="bk-swap" data-swap aria-label="Swap start and destination"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h12M15 3l4 4-4 4M17 17H5M9 13l-4 4 4 4"/></svg></button>
-            </div>
-            <ul class="pm" id="pm" role="listbox" hidden></ul>
-          </div>
-        </div>
-      </header>
-      <section class="wrap bk-main">
+        </section>
+        <section class="bk-main">
         ${optsHTML(r, from, to, 'a')}
-        ${step(3, 'meet', 'Where do we meet you?', 'At the pier. To be picked up or dropped off somewhere else, drag the pin.', `
-          <div class="meet">${meetItem('pick')}${meetItem('drop')}</div>`)}
+        <!-- Meeting point: optional, folded away. The skipper confirms the final spot. -->
+        <details class="meet-opt" id="meetOpt">
+          <summary class="linkbtn"><span class="mo-closed">+ Suggest a meeting point</span><span class="mo-open">− Hide meeting point</span></summary>
+          <p class="meet-note muted">We meet you at the pier by default. Drag a pin to suggest another spot. The final spot is agreed with your skipper, depending on conditions.</p>
+          <div class="meet">${meetItem('pick')}${meetItem('drop')}</div>
+        </details>
         ${optsHTML(r, from, to, 'b')}
-      </section>
-      ${(to.gal || []).length ? `
-      <!-- Photo carousel of the destination, last thing on the page -->
-      <section class="dst-gal-sec" aria-labelledby="dstGalT">
-        <div class="wrap dst-gal-head">
-          <h2 class="t-h2" id="dstGalT">${esc(to.name)} in pictures</h2>
-          <div class="dst-nav">
-            <button type="button" class="btn iconbtn" data-car="-1" aria-label="Previous photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-            <button type="button" class="btn iconbtn" data-car="1" aria-label="Next photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-          </div>
-        </div>
-        <div class="dst-car" id="dstCar" tabindex="0" aria-label="Photos of ${esc(to.name)}">
-          ${[{ img: to.img, alt: to.alt }, ...to.gal].map((g) => `
-          <figure class="dst-fig"><img src="${g.img}" alt="${esc(g.alt)}" loading="lazy"><figcaption>${esc(g.alt)}</figcaption></figure>`).join('')}
-        </div>
-      </section>` : ''}
-      ${barHTML(r)}`;
+        </section>
+        ${barHTML(r)}
+      </div>`
+    placeMeet();
     initHero();
   };
 
   // Re-render only the choices and the bar, so the route animation doesn't replay and focus stays put
+  // Trip card photo carousel: dots, and it moves on by itself every 5 s
+  let tmAt = 0;
+  const tmShow = (k) => {
+    const sl = [...document.querySelectorAll('.tm-slide')]; if (!sl.length) return;
+    k = (k + sl.length) % sl.length; tmAt = Date.now();
+    sl.forEach((x, j) => x.classList.toggle('on', j === k));
+    document.querySelectorAll('.tm-dot').forEach((d, j) => d.setAttribute('aria-pressed', String(j === k)));
+  };
+  setInterval(() => {
+    if (document.hidden || !isBooking() || reduced || Date.now() - tmAt < 5000) return;
+    const sl = [...document.querySelectorAll('.tm-slide')]; if (sl.length < 2) return;
+    tmShow(sl.findIndex((x) => x.classList.contains('on')) + 1);
+  }, 500);
+  // The meeting point block keeps its maps, so it is moved (not re-rendered) into the boat step
+  const parkMeet = () => { const m = $('#meetOpt'); if (m) $('#booking').appendChild(m); };
+  const placeMeet = () => { const m = $('#meetOpt'), slot = $('.meet-slot'); if (m && slot) slot.appendChild(m); };
+  // Accordion: opening a step closes the one that was open (and marks it as done)
+  const openStep = (key) => {
+    if (S.open && S.open !== key) S.done[S.open] = true;
+    S.open = key; updateBooking();
+    if (!key) return;
+    const sec = $(`.step[data-sec="${key}"]`);
+    if (sec) { const top = sec.getBoundingClientRect().top; if (top < 0 || top > window.innerHeight * 0.6) sec.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }); }
+  };
   const updateBooking = (focusSel) => {
+    parkMeet();
     const from = D[S.o], to = D[S.m], r = route(from, to);
     const swap = (sel, html) => { const t = document.createElement('div'); t.innerHTML = html.trim(); $(sel).replaceWith(t.firstElementChild); };
     swap('#bkOptsA', optsHTML(r, from, to, 'a'));
     swap('#bkOptsB', optsHTML(r, from, to, 'b'));
+    const oldTotal = ($('.bk-total') || {}).textContent;
     swap('#bkBar', barHTML(r));
+    const nt = $('.bk-total'); if (nt && oldTotal && nt.textContent !== oldTotal) nt.classList.add('bump');
+    placeMeet();
     if (focusSel) { const f = $(focusSel, $('#booking')); if (f) f.focus({ preventScroll: true }); }
   };
 
@@ -629,15 +619,30 @@
     $('#home').hidden = bk;
     $('#booking').hidden = !bk;
     $('#topbar').classList.remove('nav-fixed'); const og = $('#origins'); if (og) og.classList.remove('away');
-    $('#topbar').classList.toggle('over', !bk); // white nav bar with the logo on the trip page
+    $('#topbar').classList.toggle('over', !bk); $('#topbar').classList.toggle('on-trip', bk); // white nav bar with the logo on the trip page
     $('#topbar').classList.remove('on-blue');
     if (!bk) dropBkMaps();
     if (bk) { renderBooking(); onScroll(); } else { renderFrom(); renderCards(); }
   };
 
-  const goHome = () => { S.m = null; showView(); jumpTop(); };
-  const openDest = (k) => { S.m = k; S.tier = 0; S.ret = false; S.swim = false; S.pick = null; S.drop = null; S.pinEdit = null; S.tried = false; S.sent = false; setDd(false); history.pushState({ m: k, o: S.o }, ''); showView(); jumpTop(); };
-  window.addEventListener('popstate', (e) => { const was = isBooking(); S.m = e.state && e.state.m != null ? e.state.m : null; showView(); if (was && !isBooking()) { jumpTop(); toGrid(); } else jumpTop(); });
+  // ---------- View transitions between the home page and a trip ----------
+  // A calm crossfade: the old page fades out, the new one fades in with a small slide.
+  const canVT = !!document.startViewTransition && !reduced;
+  const cardFor = (k) => document.querySelector(`#cards .dest[data-dest="${k}"]`);
+  const viewTx = (k, update) => {
+    if (!canVT) { update(); return; }
+    document.documentElement.dataset.vt = isBooking() ? 'back' : 'forward';
+    document.startViewTransition(update).finished.finally(() => { delete document.documentElement.dataset.vt; });
+  };
+  // back on the home page: put the card you came from in view
+  const showCard = (k) => { const c = cardFor(k); if (c) { const b = c.getBoundingClientRect(); window.scrollTo({ top: b.top + window.scrollY - (window.innerHeight - b.height) / 2, behavior: 'instant' }); } else toGrid(); };
+
+  const goHome = () => { const k = S.m; viewTx(k, () => { S.m = null; showView(); jumpTop(); }); };
+  const openDest = (k) => viewTx(k, () => { S.m = k; S.open = 'when'; S.done = {}; S.tier = 1; S.ret = false; S.swim = false; S.pick = null; S.drop = null; S.pinEdit = null; S.tried = false; S.sent = false; S.cm = null; setDd(false); history.pushState({ m: k, o: S.o }, ''); showView(); jumpTop(); });
+  window.addEventListener('popstate', (e) => {
+    const was = isBooking(), prev = S.m, next = e.state && e.state.m != null ? e.state.m : null;
+    viewTx(next != null ? next : prev, () => { S.m = next; showView(); if (was && !isBooking()) showCard(prev); else jumpTop(); });
+  });
 
   // ---------- Language dropdown ----------
   // Only the selection is kept for now; the page copy is English until translations exist.
@@ -697,7 +702,44 @@
     const b = $(`[data-pm="${mode}"]`); if (b) b.focus({ preventScroll: true });
   };
 
-  // ---------- Fullscreen date & time picker ----------
+  // ---------- Inline date & time picker (inside the "Date and time" step) ----------
+  // Calendar on the left, departure times on the right. Picking a time finishes the step.
+  const CHL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+  const CHR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  const calHTML = () => {
+    if (S.cm == null) { const d0 = new Date(`${S.date}T12:00`); S.cy = d0.getFullYear(); S.cm = d0.getMonth(); }
+    const first = new Date(S.cy, S.cm, 1), lead = (first.getDay() + 6) % 7, n = new Date(S.cy, S.cm + 1, 0).getDate();
+    const atStart = first <= new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
+    let days = '<span></span>'.repeat(lead);
+    for (let d = 1; d <= n; d++) {
+      const dt = new Date(S.cy, S.cm, d), k = iso(dt), past = dt < TODAY, on = k === S.date;
+      days += `<button type="button" class="cal-day${k === iso(TODAY) ? ' today' : ''}" data-cal-day="${k}" aria-pressed="${on}"${past ? ' disabled' : ''} aria-label="${fmtDate(k, true)}">${d}</button>`;
+    }
+    // today: no departures earlier than two hours from now
+    const now = new Date(), minT = S.date === iso(TODAY) ? now.getHours() * 60 + now.getMinutes() + 120 : 0;
+    const mins = (t) => +t.slice(0, 2) * 60 + +t.slice(3);
+    const groups = [['Morning', 0, 720], ['Afternoon', 720, 1020], ['Evening', 1020, 1440]].map(([label, a, b]) => {
+      const ts = TIMES.filter((t) => mins(t) >= a && mins(t) < b);
+      return `<div class="cal-tg"><span class="cal-tl">${label}</span><div class="cal-times">${ts.map((t) => `<button type="button" class="cal-time-b" data-cal-time="${t}" aria-pressed="${t === S.time}"${mins(t) < minT ? ' disabled' : ''}>${t}</button>`).join('')}</div></div>`;
+    }).join('');
+    return `
+      <div class="cal-date">
+        <div class="cal-head">
+          <button type="button" class="cal-nav" data-cal-month="-1" aria-label="Previous month"${atStart ? ' disabled' : ''}>${CHL}</button>
+          <span class="cal-m" aria-live="polite">${first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</span>
+          <button type="button" class="cal-nav" data-cal-month="1" aria-label="Next month">${CHR}</button>
+        </div>
+        <div class="cal-dow" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+        <div class="cal-days" role="group" aria-label="Day">${days}</div>
+      </div>
+      <div class="cal-time">
+        <p class="cal-sel"><span class="cal-sel-k">Departure on</span><b>${fmtDate(S.date, true)}</b></p>
+        ${groups}
+      </div>`;
+  };
+  const renderCal = (focusSel) => { const c = $('#cal'); if (!c) return; c.innerHTML = calHTML(); if (focusSel) { const f = $(focusSel); if (f) f.focus({ preventScroll: true }); } };
+
+  // ---------- Fullscreen date & time picker (no longer opened; kept for reference) ----------
   const TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const TIMES = []; for (let m = 6 * 60; m <= 21 * 60; m += 30) TIMES.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
@@ -734,6 +776,7 @@
     if (apply) { S.date = PK.date; S.time = PK.time; }
     $('#picker').hidden = true; document.body.style.overflow = '';
     if (apply) updateBooking();
+    if (apply && PK.step === 'time' && S.open === 'when') { setTimeout(() => openStep('boat'), 250); return; }
     const back = PK.opener && $(`[data-pick="${PK.opener}"]`); if (back) back.focus();
   };
   $('#picker').addEventListener('click', (e) => {
@@ -752,6 +795,12 @@
   document.addEventListener('click', (e) => {
     const t = e.target;
     if (t.closest('[data-home]')) { e.preventDefault(); goHome(); return; }
+    if (t.closest('[data-back]')) {
+      // go back in history when the trip has its own entry; if that does not land on the home page, go home directly
+      if (history.state && history.state.m != null) { history.back(); setTimeout(() => { if (isBooking()) goHome(); }, 450); }
+      else goHome();
+      return;
+    }
     // FAQ in the nav: questions live on the home page, so go there first, then scroll to them
     if (t.closest('[data-faq]')) { e.preventDefault(); if (isBooking()) goHome(); requestAnimationFrame(() => { const f = $('#faq'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); return; }
     if (t.closest('#fromBtn') || t.closest('#ddBtn')) {
@@ -790,7 +839,8 @@
     if (t.closest('[data-book]')) {
       S.tried = true;
       if (!Object.values(detailsOk()).every(Boolean)) {
-        updateBooking();
+        STEPS.slice(0, 3).forEach((k) => { S.done[k] = true; });
+        S.open = 'details'; updateBooking();
         const bad = $('[aria-invalid="true"]');
         if (bad) { bad.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); bad.focus({ preventScroll: true }); }
         return;
@@ -800,10 +850,34 @@
     if (t.closest('[data-note-open]')) { S.noteOpen = true; updateBooking('#bkNote'); return; }
     const flo = t.closest('[data-fl-open]');
     if (flo) { openFlight(flo.hasAttribute('data-fl-pop')); return; }
+    const cm = t.closest('[data-cal-month]');
+    if (cm && !cm.disabled) { S.cm += +cm.dataset.calMonth; if (S.cm < 0) { S.cm = 11; S.cy--; } if (S.cm > 11) { S.cm = 0; S.cy++; } renderCal(`[data-cal-month="${cm.dataset.calMonth}"]`); return; }
+    const cd = t.closest('[data-cal-day]');
+    if (cd && !cd.disabled) {
+      S.date = cd.dataset.calDay; renderCal(`[data-cal-day="${S.date}"]`);
+      // the next thing to do is pick a time: bring it into view on small screens
+      const ct = $('.cal-time'); if (ct) { ct.classList.remove('nudge'); void ct.offsetWidth; ct.classList.add('nudge'); if (ct.getBoundingClientRect().bottom > window.innerHeight - 90) ct.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); }
+      return;
+    }
+    const ctm = t.closest('[data-cal-time]');
+    if (ctm && !ctm.disabled) {
+      S.time = ctm.dataset.calTime; renderCal();
+      setTimeout(() => { if (isBooking() && S.open === 'when') openStep('boat'); }, 300);
+      return;
+    }
     const pick = t.closest('[data-pick]');
     if (pick) { openPicker(pick.dataset.pick, pick.dataset.pick); return; }
+    const tm = t.closest('[data-tm-go]');
+    if (tm) { tmShow(+tm.dataset.tmGo); return; }
+    const acc = t.closest('[data-acc]');
+    if (acc) { const k = acc.dataset.acc; openStep(S.open === k ? null : k); return; }
     const tier = t.closest('[data-tier]');
-    if (tier) { S.tier = +tier.dataset.tier; updateBooking(`[data-tier="${S.tier}"]`); return; }
+    if (tier) {
+      S.tier = +tier.dataset.tier; updateBooking(`[data-tier="${S.tier}"]`);
+      // picking a boat finishes this step: fold it and open the next one
+      setTimeout(() => { if (isBooking() && S.open === 'boat') openStep('extras'); }, 350);
+      return;
+    }
     const ex = t.closest('[data-extra]');
     if (ex) { const k = ex.dataset.extra; S[k] = !S[k]; updateBooking(`[data-extra="${k}"]`); return; }
     // Close the origin picker when clicking elsewhere
@@ -868,14 +942,6 @@
     // Only run while on screen (otherwise you'd scroll back to a random reason)
     new IntersectionObserver(([en]) => why.classList.toggle('offscreen', !en.isIntersecting)).observe(why);
   }
-
-  // ---------- Trip hero: crossfade to the next destination photo every 5 s ----------
-  setInterval(() => {
-    if (document.hidden || !isBooking()) return;
-    const sl = [...document.querySelectorAll('#booking .dst-slide')]; if (sl.length < 2) return;
-    const i = sl.findIndex((x) => x.classList.contains('on'));
-    sl[i].classList.remove('on'); sl[(i + 1) % sl.length].classList.add('on');
-  }, 5000);
 
   // ---------- Hero background: crossfade to the next photo every 6 s ----------
   const heroSlides = [...document.querySelectorAll('#heroSlides .hero-slide')];
