@@ -188,7 +188,7 @@
     const from = D[S.o];
     $('#fromName').textContent = from.name;
     $('#fromImg').src = from.img;
-    $('#fromBtn').setAttribute('aria-label', `Going from ${from.name}. Change starting point`);
+    $('#fromBtn').setAttribute('aria-label', `Select where you are going from. Now: ${from.name}`);
     // flight segment shows the flight once it's added
     const fv = $('#fbFlightV'), fb = $('.fb-fl');
     if (fv) { fv.textContent = S.flight ? `${S.flight.code} · lands ${S.flight.time}` : 'Start with your flight number'; fb.classList.toggle('on', !!S.flight); fb.setAttribute('aria-label', S.flight ? `Flight ${S.flight.code}, lands ${S.flight.time}. Change flight` : 'Start with your flight number'); }
@@ -600,15 +600,28 @@
     const sec = $(`.step[data-sec="${key}"]`);
     if (sec) { const top = sec.getBoundingClientRect().top; if (top < 0 || top > window.innerHeight * 0.6) sec.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }); }
   };
+  // Minimal DOM morph: keeps existing nodes and only updates changed attributes, text and children
+  const morph = (a, b) => {
+    if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { a.replaceWith(b); return; }
+    if (a.nodeType === 3 || a.nodeType === 8) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+    if (a.nodeType !== 1) return;
+    for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && name !== 'style') a.removeAttribute(name);
+    for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
+    if (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') return; // keep what the user typed
+    const ac = [...a.childNodes], bc = [...b.childNodes];
+    bc.forEach((n, i) => { if (ac[i]) morph(ac[i], n); else a.appendChild(n); });
+    for (let i = bc.length; i < ac.length; i++) ac[i].remove();
+  };
   const updateBooking = (focusSel) => {
     parkMeet();
     const from = D[S.o], to = D[S.m], r = route(from, to);
-    const swap = (sel, html) => { const t = document.createElement('div'); t.innerHTML = html.trim(); $(sel).replaceWith(t.firstElementChild); };
+    // patch the page in place: only what changed is touched, so images and open parts don't flash
+    const swap = (sel, html) => { const t = document.createElement('div'); t.innerHTML = html.trim(); const el = $(sel); if (el) morph(el, t.firstElementChild); };
+    const oldTotal = ($('.bk-total') || {}).textContent;
     swap('#bkOptsA', optsHTML(r, from, to, 'a'));
     swap('#bkOptsB', optsHTML(r, from, to, 'b'));
-    const oldTotal = ($('.bk-total') || {}).textContent;
     swap('#bkBar', barHTML(r));
-    const nt = $('.bk-total'); if (nt && oldTotal && nt.textContent !== oldTotal) nt.classList.add('bump');
+    const nt = $('.bk-total'); if (nt && oldTotal && nt.textContent !== oldTotal) { nt.classList.remove('bump'); void nt.offsetWidth; nt.classList.add('bump'); }
     placeMeet();
     if (focusSel) { const f = $(focusSel, $('#booking')); if (f) f.focus({ preventScroll: true }); }
   };

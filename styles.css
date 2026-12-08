@@ -2368,3 +2368,19 @@ body:has(.topbar.over) .stickybar.stuck .frombar{top:0}
 
 /* No page transition between home and trip: instant switch, no fade or rise */
 #home.fade,#booking.fade,#booking .trip-card,#booking .bk-main{animation:none !important}
+
+/* Destination cards: ONE animation, used both ways.
+   In: rise and fade in, one after another (page load, new origin, back from a trip).
+   Out: the exact reverse while the origin picker is open. */
+#grid .dest{animation:cardIn .45s var(--ease-out) both;animation-delay:calc(var(--i, 0) * 45ms)}
+body:has(#origins.ddopen) #grid .dest{animation:cardOut .3s ease-in both;animation-delay:calc(var(--i, 0) * 30ms);pointer-events:none}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes cardOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(12px)}}
+#grid .dest:nth-child(1){--i:0} #grid .dest:nth-child(2){--i:1} #grid .dest:nth-child(3){--i:2} #grid .dest:nth-child(4){--i:3}
+#grid .dest:nth-child(5){--i:4} #grid .dest:nth-child(6){--i:5} #grid .dest:nth-child(7){--i:6} #grid .dest:nth-child(8){--i:7}
+#grid .dest:nth-child(n+9){--i:8}
+@media (prefers-reduced-motion: reduce){ #grid .dest{animation:none !important} body:has(#origins.ddopen) #grid .dest{opacity:0} }
+
+/* Hero headline: smaller and quieter, in Inter instead of the display font */
+.hero-card .t-h1{font-family:'Inter',system-ui,sans-serif;font-weight:600;font-size:28px;line-height:1.2;letter-spacing:-.02em}
+@media (max-width:640px){ .hero-card .t-h1{font-size:22px} }
