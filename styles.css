@@ -229,7 +229,7 @@ svg[stroke] *{vector-effect:non-scaling-stroke}
 /* Office */
 .office{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);overflow:hidden;padding:0}
 .office-map{position:relative;min-height:380px;background:#ECEDEF}
-.office-pin{width:28px;height:28px;border-radius:50%;background:var(--blue-dark);border:4px solid #fff;box-shadow:0 2px 10px rgba(11,11,15,.3)}
+.office-pin{width:28px;height:28px;border-radius:50%;background:var(--blue-dark);border:4px solid #fff;box-shadow:none}
 .office-info{padding:40px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
 .office-info .sk-kicker{margin:0}
 .office-addr{margin:0;font-size:17px;line-height:1.5}
@@ -301,7 +301,7 @@ details[open] .plus{transform:rotate(45deg)}
 .note::placeholder{color:#9A9FA8}
 .note-l{font-size:16px;font-weight:600}
 .note-btn{align-self:flex-start;height:52px;padding:0 22px 0 18px;font-size:16px}
-.map-boat{width:40px;height:40px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;box-shadow:0 2px 8px rgba(11,11,15,.25)}
+.map-boat{width:40px;height:40px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;box-shadow:none}
 .bk-time{height:28px;padding:0 10px;font-size:14px;margin-left:auto;font-family:Inter,system-ui,sans-serif;letter-spacing:0}
 .bk-main{padding-bottom:24px}
 /* each choice is a section: title on top, content below, aligned to the bottom */
@@ -327,7 +327,7 @@ details[open] .plus{transform:rotate(45deg)}
 .phone-cc svg{color:var(--blue)}
 .phone-flag{font-size:22px;line-height:1}
 .phone-cc select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
-.phone input{flex:1;min-width:0;height:100%;border:0 !important;border-radius:0;box-shadow:none !important;padding:0 18px;font:inherit;font-size:18px;font-weight:400;color:var(--ink);outline:none}
+.phone input{flex:1;min-width:0;height:100%;border:0 !important;border-radius:0;box-shadow:none;padding:0 18px;font:inherit;font-size:18px;font-weight:400;color:var(--ink);outline:none}
 .field input[aria-invalid="true"]{border-color:#D93B3B;box-shadow:0 0 0 1px #D93B3B}
 .det-help{margin:-8px 0 0}
 .det-err{margin:0;color:#C02A2A;font-weight:600}
@@ -716,10 +716,10 @@ details[open] .plus{transform:rotate(45deg)}
 .pin-reset{flex:none;border:0;background:none;padding:0;font:inherit;font-size:14px;font-weight:600;color:var(--blue);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .from-flight{font-size:14px;font-weight:600;color:var(--blue)}
 .pinm{display:flex;flex-direction:column;align-items:center;cursor:grab}
-.pinm svg{width:38px;height:38px;padding:7px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);color:#fff;box-shadow:0 3px 10px rgba(11,11,15,.3)}
+.pinm svg{width:38px;height:38px;padding:7px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);color:#fff;box-shadow:none}
 .pinm svg *{transform:rotate(45deg);transform-origin:12px 12px}
 .pinm-pick svg{background:var(--blue)}.pinm-drop svg{background:var(--ink)}
-.pinm span{order:-1;margin-bottom:4px;padding:2px 8px;border-radius:10px;background:#fff;font-size:12px;font-weight:700;box-shadow:0 1px 4px rgba(11,11,15,.2)}
+.pinm span{order:-1;margin-bottom:4px;padding:2px 8px;border-radius:10px;background:#fff;font-size:12px;font-weight:700;box-shadow:none}
 @media (max-width:640px){
   .fl-btn{font-size:14px;padding:14px 16px}
   .bk-pins{grid-template-columns:1fr;gap:14px;padding-top:16px}
@@ -730,12 +730,12 @@ details[open] .plus{transform:rotate(45deg)}
 
 /* Flight number: floating launcher + popup, bottom right (home) */
 .fl-launch{position:fixed;right:24px;bottom:24px;z-index:40;display:flex;align-items:flex-start;animation:hcRise .5s .6s var(--ease) both}
-.fl-launch-btn{display:flex;align-items:center;gap:14px;padding:12px 22px 12px 12px;border:0;border-radius:40px;background:#fff;color:var(--ink);font:inherit;text-align:left;box-shadow:0 10px 30px rgba(11,11,15,.18);transition:transform .2s}
+.fl-launch-btn{display:flex;align-items:center;gap:14px;padding:12px 22px 12px 12px;border:0;border-radius:40px;background:#fff;color:var(--ink);font:inherit;text-align:left;box-shadow:none;transition:transform .2s}
 .fl-launch-btn:hover{transform:translateY(-2px)}
 .fl-launch-ico{flex:none;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center}
 .fl-launch-t{display:flex;flex-direction:column;font-size:13px;line-height:1.3}
 .fl-launch-t b{font-size:15px;color:var(--blue)}
-.picker.fl.pop{inset:auto 24px 24px auto;width:min(420px,calc(100vw - 32px));max-height:min(640px,calc(100svh - 48px));border-radius:24px;box-shadow:0 20px 60px rgba(11,11,15,.28);overflow:hidden;z-index:60;animation:hcRise .3s var(--ease) both}
+.picker.fl.pop{inset:auto 24px 24px auto;width:min(420px,calc(100vw - 32px));max-height:min(640px,calc(100svh - 48px));border-radius:24px;box-shadow:none;overflow:hidden;z-index:60;animation:hcRise .3s var(--ease) both}
 .fl.pop .pk-top{height:auto;padding:20px 20px 8px;max-width:none}
 .fl.pop .pk-top .t-h2{font-size:20px}
 .fl.pop .pk-body{border-top:0}
@@ -803,7 +803,7 @@ details[open] .plus{transform:rotate(45deg)}
 .meet{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .meet-box{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .meet-box .pinbox-map{height:300px;border-top:0}
-.meet-tag{position:absolute;left:12px;top:12px;z-index:2;padding:6px 12px;border-radius:12px;background:#fff;font-size:14px;font-weight:600;box-shadow:0 1px 6px rgba(11,11,15,.15);pointer-events:none}
+.meet-tag{position:absolute;left:12px;top:12px;z-index:2;padding:6px 12px;border-radius:12px;background:#fff;font-size:14px;font-weight:600;box-shadow:none;pointer-events:none}
 @media (max-width:640px){
   .meet{grid-template-columns:1fr;gap:12px}
   .meet-box .pinbox-map{height:240px}
@@ -839,7 +839,7 @@ details[open] .plus{transform:rotate(45deg)}
 
 /* no footer: the page simply ends; WhatsApp button bottom right */
 #home{padding-bottom:120px}
-.wa{position:fixed;right:24px;bottom:24px;z-index:45;width:60px;height:60px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(11,11,15,.2);transition:transform .2s}
+.wa{position:fixed;right:24px;bottom:24px;z-index:45;width:60px;height:60px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:none;transition:transform .2s}
 .wa:hover{transform:scale(1.06);color:#fff}
 /* trip page: sit above the price bar */
 body:has(#booking:not([hidden])) .wa{bottom:136px}
@@ -857,7 +857,7 @@ body:has(#booking:not([hidden])) .wa{bottom:136px}
 .fl-launch-t{flex-direction:row;align-items:baseline;gap:6px;font-size:15px;font-weight:600}
 .fl-launch-t .muted{display:none}
 .fl-launch-t b{font-size:15px;color:#fff}
-.picker.fl.pop{right:96px;bottom:28px;border:1px solid var(--line);box-shadow:0 12px 40px rgba(11,11,15,.14);border-radius:20px}
+.picker.fl.pop{right:96px;bottom:28px;border:1px solid var(--line);box-shadow:none;border-radius:20px}
 .fl.pop .pk-top .t-h2{font-family:Unbounded,sans-serif;font-weight:800;font-size:22px;letter-spacing:-0.01em}
 .fl-input,.fl.pop .fl-input{height:64px;padding:0 18px;border-radius:16px;font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:20px;letter-spacing:.04em}
 .fl.pop .fl-l{color:var(--muted)}
@@ -881,7 +881,7 @@ body:has(#booking:not([hidden])) .wa{bottom:136px}
 
 
 /* Flight launcher: white */
-.fl-launch-btn{background:#fff;color:var(--ink);border:1.5px solid var(--blue);box-shadow:0 6px 20px rgba(11,11,15,.14)}
+.fl-launch-btn{background:#fff;color:var(--ink);border:1.5px solid var(--blue);box-shadow:none}
 .fl-launch-btn:hover{background:var(--blue-soft)}
 .fl-launch-ico{background:var(--blue);color:#fff}
 .fl-launch-t b{color:var(--blue)}
@@ -993,7 +993,7 @@ body:has(#booking:not([hidden])) .wa{bottom:136px}
 .stickybar{position:relative;top:auto;height:var(--barN);border-bottom:1px solid var(--line);transition:none}
 .stickybar.stuck,.stickybar.stuck.ddopen{margin-bottom:0}
 .stickybar.ddopen{height:auto}
-.stickybar.stuck .frombar{position:fixed;top:0;left:0;right:0;z-index:25;height:var(--barS);border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(11,11,15,.06);animation:barIn .3s var(--ease) both}
+.stickybar.stuck .frombar{position:fixed;top:0;left:0;right:0;z-index:25;height:var(--barS);border-bottom:1px solid var(--line);box-shadow:none;animation:barIn .3s var(--ease) both}
 .stickybar.stuck .frombar.open{height:224px;overflow:hidden} /* the gallery inside is absolutely placed, so the bar needs a real height */
 @keyframes barIn{from{transform:translateY(-100%)}to{transform:none}}
 .stickybar.away{transform:none;pointer-events:auto}
@@ -1110,7 +1110,7 @@ body:has(#booking:not([hidden])) .wa{bottom:136px}
 .frombar.open .fb-gallery{opacity:1;visibility:visible;transform:none;transition:opacity .22s ease .04s,transform .35s var(--ease) .04s,visibility 0s}
 @keyframes ocIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){ .frombar.anim,.fb-summary,.fb-gallery{transition:none !important} .frombar.open .ocard{animation:none} }
-.flyer{position:fixed;z-index:70;object-fit:cover;pointer-events:none;box-shadow:0 8px 24px rgba(11,11,15,.18)}
+.flyer{position:fixed;z-index:70;object-fit:cover;pointer-events:none;box-shadow:none}
 
 /* carousel fades in without sliding, so the photo lands exactly on its card */
 .fb-gallery,.frombar.open .fb-gallery{transform:none}
@@ -1184,7 +1184,7 @@ body:has(#booking:not([hidden])) .wa{bottom:136px}
 /* Contact buttons stacked vertically, bottom right */
 .fab{position:fixed;right:24px;bottom:24px;z-index:45;display:flex;flex-direction:column;align-items:center;gap:12px}
 .fab .wa{position:static}
-.fab-btn{width:52px;height:52px;border-radius:50%;background:#fff;color:var(--ink);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(11,11,15,.12);transition:transform .2s,background .2s,color .2s}
+.fab-btn{width:52px;height:52px;border-radius:50%;background:#fff;color:var(--ink);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:none;transition:transform .2s,background .2s,color .2s}
 .fab-btn:hover{transform:scale(1.06);background:var(--blue);border-color:var(--blue);color:#fff}
 body:has(#booking:not([hidden])) .fab{bottom:136px}
 @media (max-width:640px){
@@ -1471,7 +1471,7 @@ body:has(#booking:not([hidden])) .fab{display:none}
 }
 
 /* Trip page: the From/To header is not shown at first; it slides in pinned to the top once you scroll */
-.bk-head{position:fixed;top:0;left:0;right:0;z-index:25;margin:0;transform:translateY(-110%);visibility:hidden;box-shadow:0 2px 12px rgba(11,11,15,.06);transition:transform .35s var(--ease),visibility 0s linear .35s}
+.bk-head{position:fixed;top:0;left:0;right:0;z-index:25;margin:0;transform:translateY(-110%);visibility:hidden;box-shadow:none;transition:transform .35s var(--ease),visibility 0s linear .35s}
 .bk-head.show{transform:none;visibility:visible;transition:transform .35s var(--ease),visibility 0s}
 .bk-head.stuck{margin-bottom:0}
 @media (prefers-reduced-motion: reduce){ .bk-head,.bk-head.show{transition:none} }
@@ -1481,8 +1481,8 @@ body:has(#booking:not([hidden])) .fab{display:none}
 .dst-in{display:flex;align-items:flex-end;justify-content:flex-start;gap:16px}
 .dst-k{text-transform:none;letter-spacing:0;font-size:15px;font-weight:500;color:var(--muted)}
 .dst-t{margin-top:4px}
-.bk-hero.dst-map{flex:none;width:200px;height:auto;aspect-ratio:1/1;border-radius:20px;border:4px solid #fff;box-shadow:0 8px 28px rgba(11,11,15,.18)}
-.dst-map-btn{position:absolute;top:8px;right:8px;z-index:3;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(11,11,15,.2);cursor:pointer}
+.bk-hero.dst-map{flex:none;width:200px;height:auto;aspect-ratio:1/1;border-radius:20px;border:4px solid #fff;box-shadow:none}
+.dst-map-btn{position:absolute;top:8px;right:8px;z-index:3;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:var(--ink);box-shadow:none;cursor:pointer}
 .dst-map-btn:hover{background:var(--blue);color:#fff}
 .dst-map-btn .i-close,.dst-map.big .dst-map-btn .i-open{display:none}
 .dst-map.big .dst-map-btn .i-close{display:block}
@@ -1902,7 +1902,7 @@ main > #home > section:last-child{padding-bottom:var(--sec-y)}
 .bk-page{max-width:1200px;padding-bottom:0}
 .bk-cta{position:sticky;bottom:0;z-index:20;margin-top:40px;padding:16px 0;border-top:0;background:#fff;
   flex-direction:row;align-items:center;gap:24px;
-  box-shadow:0 0 0 100vmax #fff,0 -1px 0 100vmax var(--line);clip-path:inset(-1px -100vmax 0 -100vmax)}
+  box-shadow:0 0 0 100vmax #fff;clip-path:inset(-1px -100vmax 0 -100vmax)}
 .bk-cta .bk-total-row{width:auto;flex-direction:column;align-items:flex-start;gap:2px;flex:none}
 .bk-cta .bk-note{flex:1;min-width:0;text-align:left;font-size:var(--fs-small);max-width:420px}
 .bk-cta .gobtn.bk-book{width:auto;flex:none;margin-left:auto;padding:0 32px}
@@ -1922,7 +1922,7 @@ main > #home > section:last-child{padding-bottom:var(--sec-y)}
 .tm-slide.on{opacity:1;visibility:visible;transition:opacity .4s ease}
 .tm-slide img{width:100%;height:100%;object-fit:cover;display:block}
 .tm-slide .bk-map{position:absolute !important;inset:0}
-.tm-arrow{position:absolute;top:50%;z-index:2;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(11,11,15,.15);cursor:pointer}
+.tm-arrow{position:absolute;top:50%;z-index:2;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:none;cursor:pointer}
 .tm-arrow:hover{background:var(--blue);color:#fff}
 .tm-prev{left:12px}.tm-next{right:12px}
 .tm-dots{position:absolute;left:0;right:0;bottom:12px;z-index:2;display:flex;justify-content:center;gap:6px}
@@ -1952,7 +1952,7 @@ main > #home > section:last-child{padding-bottom:var(--sec-y)}
 
 /* Trip card overlaps the bottom of the map hero */
 .trip-hero{height:clamp(340px,46svh,480px)}
-.trip-card{position:relative;z-index:2;margin-top:-128px;box-shadow:0 12px 40px rgba(11,11,15,.10)}
+.trip-card{position:relative;z-index:2;margin-top:-128px;box-shadow:none}
 @media (max-width:640px){ .trip-hero{height:300px} .trip-card{margin-top:-80px} }
 .trip-hero .maplibregl-ctrl-bottom-right{top:0;bottom:auto}
 
@@ -2105,7 +2105,7 @@ html[data-vt="back"]::view-transition-new(root){animation-name:vtInBack}
 
 /* Home cards: lift a touch on hover */
 .dest{transition:border-color .2s ease,transform .3s var(--ease-out),box-shadow .3s var(--ease-out)}
-.dest:hover{transform:translateY(-3px);box-shadow:0 0 0 .5px var(--blue),0 10px 24px rgba(11,11,15,.06)}
+.dest:hover{transform:translateY(-3px);box-shadow:0 0 0 .5px var(--blue)}
 
 /* Carousel dots */
 .tm-dot{transition:width .3s var(--ease-out),background .3s ease}
@@ -2292,3 +2292,79 @@ html::view-transition{pointer-events:none}
   .bk-page{padding-top:12px}
   .trip-card{margin-top:-64px}
 }
+
+
+/* =====================================================================
+   NAVBAR: no blue. White glass with the same blur as the hero card, dark text.
+   No drop shadows anywhere (see the cleanup above: only 1px rings remain).
+   ===================================================================== */
+.topbar,.topbar.over,.topbar.nav-fixed,.topbar.on-trip{background:rgba(255,255,255,.82);border-bottom:1px solid var(--line)}
+.topbar .wm-text,.topbar:not(.over) .wm-text{color:var(--ink)}
+.topbar .wm-by,.topbar:not(.over) .wm-by{color:var(--muted)}
+.topbar .nav-link,.topbar:not(.over) .nav-link,.topbar.nav-fixed .nav-link{color:var(--ink)}
+.topbar .nav-link:hover{color:var(--blue);opacity:1}
+.topbar .btn.menubtn,.topbar:not(.over) .btn.menubtn{background:transparent;border-color:var(--line);color:var(--ink)}
+.topbar .btn.menubtn:hover,.topbar:not(.over) .btn.menubtn:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* NAVBAR: dark glass, same tint and blur as the hero card */
+.topbar,.topbar.over,.topbar.nav-fixed,.topbar.on-trip{background:rgba(11,11,15,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:0}
+.topbar .wm-text,.topbar:not(.over) .wm-text{color:#fff}
+.topbar .wm-by,.topbar:not(.over) .wm-by{color:rgba(255,255,255,.65)}
+.topbar .nav-link,.topbar:not(.over) .nav-link,.topbar.nav-fixed .nav-link{color:#fff}
+.topbar .nav-link:hover{color:#fff;opacity:.7}
+.topbar .btn.menubtn,.topbar:not(.over) .btn.menubtn{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
+.topbar .btn.menubtn:hover,.topbar:not(.over) .btn.menubtn:hover{background:#fff;border-color:#fff;color:var(--ink)}
+/* NAVBAR: white, no blur; dark text */
+.topbar,.topbar.over,.topbar.nav-fixed,.topbar.on-trip{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid var(--line)}
+.topbar .wm-text,.topbar:not(.over) .wm-text{color:var(--ink)}
+.topbar .wm-by,.topbar:not(.over) .wm-by{color:var(--muted)}
+.topbar .nav-link,.topbar:not(.over) .nav-link,.topbar.nav-fixed .nav-link{color:var(--ink)}
+.topbar .nav-link:hover{color:var(--blue);opacity:1}
+.topbar .btn.menubtn,.topbar:not(.over) .btn.menubtn{background:transparent;border-color:var(--line);color:var(--ink)}
+.topbar .btn.menubtn:hover,.topbar:not(.over) .btn.menubtn:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+/* "Back to Hvar Charter" removed */
+.backbtn{display:none !important}
+.topbar.over .wm-text,.topbar.over.nav-fixed .wm-text{color:var(--ink)}
+.topbar.over .wm-by,.topbar.over.nav-fixed .wm-by{color:var(--muted)}
+/* Logo in the navbar: blue */
+.topbar .wm-text,.topbar:not(.over) .wm-text,.topbar.over .wm-text,.topbar.over.nav-fixed .wm-text{color:var(--blue)}
+/* origin picker open on mobile: the bar grows to fit the gallery */
+@media (max-width:640px){
+  .stickybar .frombar.open,.stickybar.stuck .frombar.open{height:240px}
+  .stickybar.ddopen{height:auto}
+}
+/* trip page on mobile: a wide, short carousel instead of a square */
+@media (max-width:640px){ .trip-media{aspect-ratio:16/9} .trip-card{gap:16px} }
+
+/* Trip CTA bar (desktop): note on the left, total right next to the button */
+@media (min-width:641px){
+  .bk-cta .bk-note{order:-1;flex:1 1 auto;max-width:420px;margin:0}
+  .bk-cta .bk-total-row{margin-left:auto;align-items:flex-end;text-align:right}
+  .bk-cta .gobtn.bk-book{margin-left:0}
+}
+
+/* Home "Going from" bar on mobile: content centred vertically, nothing cut */
+@media (max-width:640px){
+  .fb-search{align-content:center;align-items:center;height:100%}
+  .fb-seg.fb-pick{padding:0;height:auto}
+}
+@media (max-width:640px){ .fb-search{display:flex !important;align-items:center} .fb-search > .fb-pick{flex:1;min-width:0} }
+
+/* =====================================================================
+   HOME: the navbar sits on the hero photo with no background.
+   It scrolls away with the hero; the "Going from" bar then pins to the very top.
+   Past the destinations the white navbar comes back, pinned (no slide-in).
+   Trip page: white navbar pinned to the top (unchanged).
+   ===================================================================== */
+.topbar.over{position:absolute;top:0;left:0;right:0;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0}
+.topbar.over .wm-text{color:#fff}
+.topbar.over .wm-by{color:rgba(255,255,255,.75)}
+.topbar.over .nav-link{color:#fff}
+.topbar.over .nav-link:hover{color:#fff;opacity:.75}
+.topbar.over .btn.menubtn{background:transparent;border-color:rgba(255,255,255,.45);color:#fff}
+.topbar.over .btn.menubtn:hover{background:#fff;border-color:#fff;color:var(--ink)}
+.topbar.nav-fixed{position:fixed;top:0;left:0;right:0;animation:none}
+body:has(.topbar.over) .stickybar.stuck .frombar{top:0}
+
+/* No page transition between home and trip: instant switch, no fade or rise */
+#home.fade,#booking.fade,#booking .trip-card,#booking .bk-main{animation:none !important}

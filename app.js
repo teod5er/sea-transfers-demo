@@ -627,7 +627,7 @@
 
   // ---------- View transitions between the home page and a trip ----------
   // A calm crossfade: the old page fades out, the new one fades in with a small slide.
-  const canVT = !!document.startViewTransition && !reduced;
+  const canVT = false; // page transitions switched off: pages change instantly
   const cardFor = (k) => document.querySelector(`#cards .dest[data-dest="${k}"]`);
   const viewTx = (k, update) => {
     if (!canVT) { update(); return; }
